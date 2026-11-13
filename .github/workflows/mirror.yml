@@ -1,0 +1,51 @@
+# Backup download location for clock updates.
+#
+# When a release is PUBLISHED (never for drafts), copy its installer and
+# update manifest into backup/ in this repo, where jsDelivr's CDN serves them.
+# Clocks try GitHub first and this mirror second. Every device verifies the
+# update's signature, so a modified copy here would simply be rejected.
+name: Mirror release to backup
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy the published installer and manifest into backup/
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern 'latest.json' --pattern '*-setup.exe' --dir dl
+          EXE=$(cd dl && ls *-setup.exe)
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # 1) the installer (older copies stay reachable through their commits)
+          mkdir -p backup
+          git rm -q --ignore-unmatch 'backup/*.exe'
+          cp "dl/$EXE" backup/
+          git add backup
+          git commit -m "Backup copy of $TAG installer"
+          SHA=$(git rev-parse HEAD)
+
+          # 2) the manifest, pointing at that exact commit's copy (never changes)
+          jq --arg url "https://cdn.jsdelivr.net/gh/$GITHUB_REPOSITORY@$SHA/backup/$EXE" \
+            '.platforms["windows-x86_64"].url = $url' dl/latest.json > backup/latest.json
+          git add backup/latest.json
+          git commit -m "Backup update manifest for $TAG"
+          git push
+
+          # Ask jsDelivr to refresh its cached copy of the manifest
+          curl -fsS "https://purge.jsdelivr.net/gh/$GITHUB_REPOSITORY@main/backup/latest.json" || true
