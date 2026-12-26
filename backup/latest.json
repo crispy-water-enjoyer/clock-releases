@@ -1,0 +1,11 @@
+{
+  "version": "0.5.0",
+  "notes": "Calendar: bills, tasks, events and income with reminders; bank accounts with forecast, money history and transfers; Google Drive sync; moon glow fix",
+  "pub_date": "2026-12-26T16:31:21Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSZDdTUkErZ2pwTGFQOERFQ0NTS0FCZHNMcmV1YmZSU2NQaDN0R3ljRjFZWGxyNWR1OEV5MkRWd1NWTlZmSFI4MmNHR2pvMlh2RURLenhZZjh4aVZqQk1tWGRRWjlMTXdrPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MzAyNjgxCWZpbGU6Q2xvY2tfMC41LjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuNS4wCldrZWk1ZVdjNUdGRUhNRDZrN2pLT0VRNlpYOWFCRUh3eTZCSVAwR3QrWVFuZTZWL3EwTXZRRVU0K2hsY2RNb2JrUWxNN3g2cEJMVTBUekpBT1E5Z0FnPT0K",
+      "url": "https://cdn.jsdelivr.net/gh/crispy-water-enjoyer/clock-releases@2c01705991613eb51acbafe0fee741d4edbcb2d8/backup/Clock_0.5.0_x64-setup.exe"
+    }
+  }
+}
