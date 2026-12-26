@@ -9,6 +9,12 @@ name: Mirror release to backup
 on:
   release:
     types: [published]
+  # Re-run by hand for a release that's already published (Actions tab -> Run workflow)
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to mirror, e.g. v0.5.0"
+        required: true
 
 permissions:
   contents: write
@@ -17,12 +23,15 @@ jobs:
   mirror:
     runs-on: ubuntu-latest
     steps:
+      # Release events check out the tag (no branch to push to), so always use main
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Copy the published installer and manifest into backup/
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           set -euo pipefail
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
@@ -45,7 +54,7 @@ jobs:
             '.platforms["windows-x86_64"].url = $url' dl/latest.json > backup/latest.json
           git add backup/latest.json
           git commit -m "Backup update manifest for $TAG"
-          git push
+          git push origin HEAD:main
 
           # Ask jsDelivr to refresh its cached copy of the manifest
           curl -fsS "https://purge.jsdelivr.net/gh/$GITHUB_REPOSITORY@main/backup/latest.json" || true
