@@ -47,8 +47,9 @@ jobs:
           git rm -q --ignore-unmatch 'backup/*.exe'
           cp "dl/$EXE" backup/
           git add backup
-          git commit -m "Backup copy of $TAG installer"
-          SHA=$(git rev-parse HEAD)
+          # (re-runs: the same installer may already be there)
+          git diff --cached --quiet || git commit -m "Backup copy of $TAG installer"
+          SHA=$(git log -1 --format=%H -- "backup/$EXE")
 
           # 2) the manifest, pointing at that exact commit's copy (never changes).
           #    The installer comes from GitHub's raw-file server: jsDelivr refuses
@@ -56,7 +57,7 @@ jobs:
           jq --arg url "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$SHA/backup/$EXE" \
             '.platforms["windows-x86_64"].url = $url' dl/latest.json > backup/latest.json
           git add backup/latest.json
-          git commit -m "Backup update manifest for $TAG"
+          git diff --cached --quiet || git commit -m "Backup update manifest for $TAG"
           git push origin HEAD:main
 
           # Ask jsDelivr to refresh its cached copy of the manifest
